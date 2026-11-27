@@ -463,7 +463,7 @@ public static class Patches
                     __instance.ExitClimbByJump();
                     __instance.bfpsc._midAirJumpCount = 0;
                     // here
-                    var climbingCamera = VrPlayer.Instance.rightHand.offset;
+                    var climbingCamera = VrPlayer.Instance.leftHand.offset;
                     if (climbingCamera.transform.forward.y > -0.4f)
                     {
                         __instance.rb.AddForce(Vector3.up * __instance.jumpOffWallVerticalImpulse);
@@ -667,7 +667,7 @@ public static class Patches
     {
         __instance.speed = __instance.GetTargetSpeed();
         var CalcDesiredVelocity = __instance.useRootMotion && __instance.applyRootMotion ? __instance.rootMotionController.animVelocity : __instance.moveDirection * __instance.speed;
-        __result = VrPlayer.Instance.rightHand.offset.transform.TransformDirection(CalcDesiredVelocity);
+        __result = VrPlayer.Instance.leftHand.offset.transform.TransformDirection(CalcDesiredVelocity);
         return false;
     }
 
