@@ -23,7 +23,7 @@ Also Lorn's Lure has a codebase that's really annoying to mod around so I'm hesi
 
 # Installing
 
-idk yet raicuparta needs to set that up
+It's on Rai Pal! <img width="1149" height="343" alt="image" src="https://github.com/user-attachments/assets/4d6131d0-4170-47f5-86f6-ee806cc810ed" />
 
 # Contributing
 
