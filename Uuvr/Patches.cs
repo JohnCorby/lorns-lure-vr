@@ -312,12 +312,12 @@ public static class Patches
 
 
     /// <summary>
-    /// scan from right hand. dont entirely need this but im trying it anyway
+    /// scan from left hand (since interact button is there). dont entirely need this but im trying it anyway
     /// </summary>
     [HarmonyPrefix, HarmonyPatch(typeof(Scanner), nameof(Scanner.Update))]
     private static bool Scanner_Update(Scanner __instance)
     {
-        return true; // nah
+        // return true; // nah
 
         if (__instance.isScanning)
         {
@@ -335,7 +335,7 @@ public static class Patches
         }
 
         // change this to hand
-        __instance.rayOrigin = VrPlayer.Instance.flarePoint; // flare point is on right hand facing forward i win
+        __instance.rayOrigin = VrPlayer.Instance.leftHand.offset.transform;
 
         bool flag = Physics.Raycast(__instance.rayOrigin.position, __instance.rayOrigin.forward, out __instance.scanRay, __instance.sensorRange);
         float num = 0f;
