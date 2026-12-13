@@ -12,11 +12,7 @@ Also Lorn's Lure has a codebase that's really annoying to mod around so I'm hesi
 - You have hands and they function.
 - Most actions are tied to hand direction instead of camera direction.
 - Crouching requires crouching irl
-
-## Current inconveniences
-
-- No moving or rotating origin, because I couldn't be bothered to figure it out. Your left hand controls direction, but wall detection and head tilt still uses the real player forward.
-- I have not tested other controllers, so the hands might be rotated weirdly if you don't have HP Reverb G2 controllers.
+- You can see player origin if you look down
 
 # Installing
 
