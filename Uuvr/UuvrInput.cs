@@ -45,7 +45,6 @@ public class UuvrInput : UuvrBehaviour
         _initialized = true;
 
         // openvr initializes after Awake. need to init steamvr after that
-        SteamVR_Actions.PreInitialize(); // in testing i dont need this but wtv everyone else does it
         SteamVR.Initialize();
     }
 
