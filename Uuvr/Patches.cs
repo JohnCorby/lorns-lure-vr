@@ -674,7 +674,6 @@ public static class Patches
 
     // TODO: fix cutscene camera... how?? it also never ends on level 2 cutscene, you have to skip manually
 
-    // TODO: AnimateView return false. iscrouching use camera height instead of button press for input
     [HarmonyPrefix, HarmonyPatch(typeof(BaseFirstPersonController), nameof(BaseFirstPersonController.AnimateView))]
     private static bool BaseFirstPersonController_AnimateView(BaseFirstPersonController __instance) => false;
 
