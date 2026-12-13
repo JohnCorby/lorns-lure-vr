@@ -96,8 +96,6 @@ public class UuvrInput : UuvrBehaviour
     #region patches
 
     // terrible but works well and is rebindable
-    // BUG: must move mouse before mouse inputs register. oh well
-    // BUG: Input.anyKeyDown used in AnimateOnTrigger for splash screen. i dont care 
 
     private const int UIHorizontal = 20;
     private const int UIVertical = 21;
@@ -217,7 +215,7 @@ public class UuvrInput : UuvrBehaviour
     /// MouseLook and WallMouseLook don't check for null, so they'd throw every frame and you couldn't turn. say mouse instead
     /// </summary>
     [HarmonyPatch]
-    private static class ControllerHelper_GetLastActiveController
+    private static class ControllerHelper_GetLastActiveControlleri
     {
         // there's also a generic version with no parameters, so the normal attribute can't tell them apart
         private static MethodBase TargetMethod() => typeof(Player.ControllerHelper).GetMethods()
@@ -240,15 +238,31 @@ public class UuvrInput : UuvrBehaviour
     {
         // unscaled so slowmo doesnt slow down turning. capped so a lag spike doesnt spin you around
         var deltaTime = UnityEngine.Mathf.Min(UnityEngine.Time.unscaledDeltaTime, UnityEngine.Time.maximumDeltaTime);
-        // 90 is my headset rate so again this is super tuned for my nice 
+        // 90 is my headset rate so dt * 90 should be one. again, this makes it feel like 5 is 2
         var scale = deltaTime * 90 * StickSensitivity; 
-        // TODO: tune this to be uh whatever
 
         // MouseLook and WallMouseLook multiply by 4 if the last thing used was a gamepad. undo that
         var lastController = Settings.player?.controllers.GetLastActiveController();
         if (lastController != null && lastController is not (Mouse or Keyboard)) scale /= 4;
 
         return scale;
+    }
+
+    /// <summary>
+    /// used by AnimateOnTrigger for the splash screen
+    /// </summary>
+    [HarmonyPostfix, HarmonyPatch(typeof(Input), nameof(Input.anyKeyDown), MethodType.Getter)]
+    private static void Input_anyKeyDown(ref bool __result)
+    {
+        if (__result || !SteamVR_Input.initialized) return;
+        foreach (var action in SteamVR_Input.actionsBoolean)
+        {
+            if (action.stateDown)
+            {
+                __result = true;
+                return;
+            }
+        }
     }
 
     [HarmonyPostfix, HarmonyPatch(typeof(Input), nameof(Input.GetAxis))]

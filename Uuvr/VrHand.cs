@@ -50,6 +50,7 @@ public class VrHand : MonoBehaviour
         // TODO steamvr input has pose/raw for center of hand (ish) and pose/tip for pointing direction
         //      make sure to update poseUpdateMode
 
+        // this gives same as pose/raw
         transform.localPosition = InputTracking.GetLocalPosition(node);
         transform.localRotation = InputTracking.GetLocalRotation(node);
         

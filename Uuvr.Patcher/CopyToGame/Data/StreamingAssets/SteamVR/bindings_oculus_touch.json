@@ -45,11 +45,11 @@
         },
         {
           "output" : "/actions/game/in/lefthandpose",
-          "path" : "/user/hand/left/pose/raw"
+          "path" : "/user/hand/left/pose/tip"
         },
         {
           "output" : "/actions/game/in/righthandpose",
-          "path" : "/user/hand/right/pose/raw"
+          "path" : "/user/hand/right/pose/tip"
         }
       ],
       "skeleton" : [
