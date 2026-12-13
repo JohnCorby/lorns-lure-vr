@@ -3,7 +3,9 @@ using Il2CppSystem.Collections.Generic;
 #else
 using System.Collections.Generic;
 #endif
+using HarmonyLib;
 using UnityEngine;
+using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.XR;
 
 namespace Uuvr.VrCamera;
@@ -28,6 +30,8 @@ public class VrCamera : UuvrBehaviour
     private UuvrPoseDriver? _parentCameraPoseDriver;
     private Camera? _childCamera;
     private UuvrPoseDriver? _childCameraPoseDriver;
+    private PostProcessLayer? _parentPostProcessLayer;
+    private PostProcessLayer? _childPostProcessLayer;
     private LineRenderer _forwardLine;
     // private int _originalCullingMask = -2;
 
@@ -94,6 +98,7 @@ public class VrCamera : UuvrBehaviour
         _childCamera = _childCameraPoseDriver.gameObject.AddComponent<Camera>();
         IgnoredCameras.Add(_childCamera);
         _childCamera.CopyFrom(ParentCamera);
+        _parentPostProcessLayer = GetComponent<PostProcessLayer>();
         
         // TODO: add option for this.
         // SetUpForwardLine();
@@ -153,6 +158,7 @@ public class VrCamera : UuvrBehaviour
             _childCamera.cullingMask = ParentCamera.cullingMask;
             _childCamera.clearFlags = ParentCamera.clearFlags;
             _childCamera.depth = ParentCamera.depth;
+            UpdateChildPostProcessing();
         }
         else
         {
@@ -167,6 +173,34 @@ public class VrCamera : UuvrBehaviour
         {
             HighestDepthVrCamera = this;
         }
+    }
+
+    private void UpdateChildPostProcessing()
+    {
+        if (_parentPostProcessLayer == null) return;
+
+        if (_childPostProcessLayer == null)
+        {
+            _childPostProcessLayer = _childCamera.gameObject.AddComponent<PostProcessLayer>();
+            // this has all the shaders. its private and null when you add the component from code
+            var resources = AccessTools.Field(typeof(PostProcessLayer), "m_Resources").GetValue(_parentPostProcessLayer);
+            _childPostProcessLayer.Init((PostProcessResources)resources);
+
+            _childPostProcessLayer.volumeTrigger = _parentPostProcessLayer.volumeTrigger;
+            _childPostProcessLayer.volumeLayer = _parentPostProcessLayer.volumeLayer;
+            _childPostProcessLayer.stopNaNPropagation = _parentPostProcessLayer.stopNaNPropagation;
+            _childPostProcessLayer.finalBlitToCameraTarget = _parentPostProcessLayer.finalBlitToCameraTarget;
+            _childPostProcessLayer.breakBeforeColorGrading = _parentPostProcessLayer.breakBeforeColorGrading;
+            // these are just settings so its fine to share them.
+            // dont share temporalAntialiasing, it stores previous frames. the game uses the default settings for it anyway
+            _childPostProcessLayer.subpixelMorphologicalAntialiasing = _parentPostProcessLayer.subpixelMorphologicalAntialiasing;
+            _childPostProcessLayer.fastApproximateAntialiasing = _parentPostProcessLayer.fastApproximateAntialiasing;
+            _childPostProcessLayer.fog = _parentPostProcessLayer.fog;
+        }
+
+        // game can change these whenever
+        _childPostProcessLayer.enabled = _parentPostProcessLayer.enabled;
+        _childPostProcessLayer.antialiasingMode = _parentPostProcessLayer.antialiasingMode;
     }
 
     private void UpdateRelativeMatrix()
