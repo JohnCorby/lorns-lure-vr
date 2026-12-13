@@ -21,7 +21,7 @@ public class VrPlayer : MonoBehaviour
     private Canvas _ui;
     private GameObject _vrPivot;
 
-    private Camera defaultCamera, climbingCamera;
+    public Camera defaultCamera, climbingCamera;
 
     public bool isClimbingView => climbingCamera.enabled;
 

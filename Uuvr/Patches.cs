@@ -1,4 +1,5 @@
-﻿using ECM.Components;
+﻿using System;
+using ECM.Components;
 using ECM.Controllers;
 using HarmonyLib;
 using UnityEngine;
@@ -676,7 +677,12 @@ public static class Patches
     {
         __instance.speed = __instance.GetTargetSpeed();
         var CalcDesiredVelocity = __instance.useRootMotion && __instance.applyRootMotion ? __instance.rootMotionController.animVelocity : __instance.moveDirection * __instance.speed;
-        __result = VrPlayer.Instance.leftHand.offset.transform.TransformDirection(CalcDesiredVelocity);
+        var moveDirTransform = ModConfiguration.Instance.LookMode_.Value switch
+        {
+            ModConfiguration.LookMode.Head => VrPlayer.Instance.isClimbingView ? VrPlayer.Instance.climbingCamera.transform : VrPlayer.Instance.defaultCamera.transform,
+            ModConfiguration.LookMode.Hand => VrPlayer.Instance.leftHand.offset.transform,
+        };
+        __result = moveDirTransform.TransformDirection(CalcDesiredVelocity);
         return false;
     }
 
@@ -685,7 +691,7 @@ public static class Patches
     [HarmonyPrefix, HarmonyPatch(typeof(BaseFirstPersonController), nameof(BaseFirstPersonController.AnimateView))]
     private static bool BaseFirstPersonController_AnimateView(BaseFirstPersonController __instance) => false;
 
-    // TODO: turn off water reflections? i think that exists and i think its broken but its hard to tell cuz its so subtle anyway
+    // turn off water reflections? i think that exists and i think its broken but its hard to tell cuz its so subtle anyway
 
     #endregion
 }

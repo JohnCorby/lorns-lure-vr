@@ -61,6 +61,14 @@ public class ModConfiguration
         CanvasRedirect,
     }
 
+    public enum LookMode
+    {
+        [Description("Head control movement direction")]
+        Head,
+        [Description("Left hand controls movement direction")]
+        Hand
+    }
+
     public readonly ConfigFile Config;
     public readonly HardcodedConfigEntry<CameraTrackingMode> CameraTracking = new(CameraTrackingMode.Absolute);
     public readonly HardcodedConfigEntry<bool> RelativeCameraSetStereoView = new (false);
@@ -76,6 +84,7 @@ public class ModConfiguration
     public readonly HardcodedConfigEntry<UiRenderMode> PreferredUiRenderMode = new(UiRenderMode.OverlayCamera);
     public readonly HardcodedConfigEntry<ScreenSpaceCanvasType> ScreenSpaceCanvasTypesToPatch = new(ScreenSpaceCanvasType.NotToTexture);
     public ConfigEntry<bool> NoTerminalVelocity;
+    public ConfigEntry<LookMode> LookMode_;
     
 #if MODERN
     public readonly HardcodedConfigEntry<VrApi> PreferredVrApi = new(VrApi.OpenXr);
@@ -92,6 +101,12 @@ public class ModConfiguration
             "No Terminal Velocity",
             true,
             "Turns off vertical velocity limit. Makes falling cool and scary but breaks a few sections."
+        );
+        LookMode_ = Config.Bind(
+            "Gameplay",
+            "Movement Mode",
+            LookMode.Hand,
+            "What controls movement direction"
         );
     }
 }
