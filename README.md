@@ -11,6 +11,7 @@ Also Lorn's Lure has a codebase that's really annoying to mod around so I'm hesi
 - 6DOF
 - You have hands and they function.
 - Most actions are tied to hand direction instead of camera direction.
+- Can move in hand or head direction
 - Crouching requires crouching irl
 - You can see player origin if you look down
 

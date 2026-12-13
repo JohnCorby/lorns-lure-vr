@@ -20,7 +20,7 @@ namespace Uuvr;
     "raicuparta.uuvr-modern",
 #endif
     "Lorn's Lure VR",
-    "1.0.0")]
+    "1.1.0")]
 public class UuvrPlugin
 #if CPP
 : BasePlugin
