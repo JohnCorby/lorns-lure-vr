@@ -112,3 +112,45 @@
 [Warning: Unity Log] ACTION UseBattery
 
 
+
+
+
+[Info   :     icons] map 'XBOX' fallback=True sheet='controllers' devices=d74a350e-fe8b-4e9e-bbcd-efff16d34115, 19002688-7406-4f4a-8340-8d25335406c8
+[Info   :     icons]     'Left Stick X' = 58
+[Info   :     icons]     'Left Stick Y' = 58
+[Info   :     icons]     'Right Stick X' = 60
+[Info   :     icons]     'Right Stick Y' = 60
+[Info   :     icons]     'Left Trigger' = 76
+[Info   :     icons]     'Right Trigger' = 80
+[Info   :     icons]     'A' = 6
+[Info   :     icons]     'B' = 7
+[Info   :     icons]     'X' = 8
+[Info   :     icons]     'Y' = 9
+[Info   :     icons]     'Left Shoulder' = 74
+[Info   :     icons]     'Right Shoulder' = 78
+[Info   :     icons]     'Back' = 15
+[Info   :     icons]     'Start' = 14
+[Info   :     icons]     'Guide' = 17
+[Info   :     icons]     'Left Stick Button' = 59
+[Info   :     icons]     'Right Stick Button' = 61
+[Info   :     icons]     'D-Pad Up' = 36
+[Info   :     icons]     'D-Pad Right' = 35
+[Info   :     icons]     'D-Pad Down' = 32
+[Info   :     icons]     'D-Pad Left' = 41
+[Info   :     icons]     'Left Stick X-' = 98
+[Info   :     icons]     'Left Stick X+' = 97
+[Info   :     icons]     'Left Stick X/' = 93
+[Info   :     icons]     'Left Stick X*' = 92
+[Info   :     icons]     'Right Stick X-' = 105
+[Info   :     icons]     'Right Stick X+' = 103
+[Info   :     icons]     'Right Stick X/' = 100
+[Info   :     icons]     'Right Stick X*' = 99
+[Info   :     icons]     'Left Stick Y-' = 95
+[Info   :     icons]     'Left Stick Y+' = 96
+[Info   :     icons]     'Left Stick Y/' = 94
+[Info   :     icons]     'Left Stick Y*' = 92
+[Info   :     icons]     'Right Stick Y-' = 102
+[Info   :     icons]     'Right Stick Y+' = 104
+[Info   :     icons]     'Right Stick Y /' = 101
+[Info   :     icons]     'Right Stick Y*' = 99
+
