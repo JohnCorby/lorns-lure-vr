@@ -5,6 +5,7 @@ using HarmonyLib;
 using UnityEngine;
 using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.UI;
+using Valve.VR;
 using Object = UnityEngine.Object;
 
 namespace Uuvr;
@@ -706,6 +707,18 @@ public static class Patches
     private static bool BaseFirstPersonController_AnimateView(BaseFirstPersonController __instance) => false;
 
     // turn off water reflections? i think that exists and i think its broken but its hard to tell cuz its so subtle anyway
+
+
+    /// <summary>
+    /// recenter on respawn
+    /// </summary>
+    [HarmonyPostfix, HarmonyPatch(typeof(CheckpointLoad), nameof(CheckpointLoad.RestartScene))]
+    private static void CheckpointLoad_RestartScene()
+    {
+        if (VrPlayer.Instance == null) return;
+        VrPlayer.Instance._headYaw = 0;
+        OpenVR.Chaperone?.ResetZeroPose(ETrackingUniverseOrigin.TrackingUniverseStanding);
+    }
 
     #endregion
 }

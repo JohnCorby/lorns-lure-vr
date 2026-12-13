@@ -1,8 +1,6 @@
-﻿using System;
-using ECM.Components;
+﻿using ECM.Components;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.UI;
 using UnityEngine.XR;
 using Uuvr.VrUi;
 
@@ -151,8 +149,7 @@ public class VrPlayer : MonoBehaviour
 
     #region body follows head
 
-    // angle from the body to the play space. the view is body * this * headset
-    private float _playSpaceYaw;
+    public float _headYaw;
 
     /// <summary>
     /// turn the body to face the same way as the headset, and turn the play space back by the same amount so the view doesnt move.
@@ -167,11 +164,11 @@ public class VrPlayer : MonoBehaviour
         var head = InputTracking.GetLocalRotation(XRNode.CenterEye);
         var headYaw = 2 * Mathf.Atan2(head.y, head.w) * Mathf.Rad2Deg;
 
-        var turn = Mathf.DeltaAngle(0, _playSpaceYaw + headYaw);
+        var turn = Mathf.DeltaAngle(0, _headYaw + headYaw);
         var turnRotation = Quaternion.Euler(0, turn, 0);
         movement.rotation *= turnRotation;
         mouseLook.characterTargetRotation *= turnRotation;
-        _playSpaceYaw = Mathf.DeltaAngle(0, _playSpaceYaw - turn);
+        _headYaw = Mathf.DeltaAngle(0, _headYaw - turn);
     }
 
     /// <summary>
@@ -179,14 +176,14 @@ public class VrPlayer : MonoBehaviour
     /// </summary>
     public Quaternion GetPoseOffset(Transform camera)
     {
-        if (camera == climbingCamera.transform) return Quaternion.Euler(0, _playSpaceYaw, 0);
+        if (camera == climbingCamera.transform) return Quaternion.Euler(0, _headYaw, 0);
         if (camera != defaultCamera.transform) return Quaternion.identity;
 
         // rigidbody is interpolated, so what you see lags behind its real rotation. cancel that out or the view wobbles.
         // big difference means the game just turned the player and physics doesnt know yet, so dont cancel that
         var lag = Mathf.DeltaAngle(transform.eulerAngles.y, _climber.rb.rotation.eulerAngles.y);
         if (Mathf.Abs(lag) > 45) lag = 0;
-        return Quaternion.Euler(0, _playSpaceYaw + lag, 0);
+        return Quaternion.Euler(0, _headYaw + lag, 0);
     }
 
     /*
@@ -227,10 +224,11 @@ public class VrPlayer : MonoBehaviour
         if (!paused)
         {
             VrUiManager._uiContainer.transform.localPosition = UiOverlayRenderMode._uiSceneCamera.transform.localPosition;
-            VrUiManager._uiContainer.transform.localRotation = 
+            VrUiManager._uiContainer.transform.localRotation =
                 Quaternion.AngleAxis(UiOverlayRenderMode._uiSceneCamera.transform.eulerAngles.y, Vector3.up) *
                 Quaternion.AngleAxis(UiOverlayRenderMode._uiSceneCamera.transform.eulerAngles.x, Vector3.right);
         }
+
         VrUiManager._vrUiQuad.transform.localPosition = VrUiManager._vrUiQuad.transform.localPosition with { y = 0 };
 
         // for some reason the camera is always at 0 1.6 0. i guess something else is setting it but whatever
