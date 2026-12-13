@@ -511,7 +511,7 @@ public class UuvrInput : UuvrBehaviour
                 var input = CleanString(BindingBuffer[i].rchInputPathName);
                 var slot = CleanString(BindingBuffer[i].rchSlotName);
 
-                // only room for one icon, so use the first one we know
+                // just return first one we find
                 icon = GetIconForBinding(device, input, slot, pair.Value);
                 if (icon != null) break;
             }
@@ -523,7 +523,7 @@ public class UuvrInput : UuvrBehaviour
     private static string CleanString(string s) => s.Split('\0')[0];
 
     /// <summary>
-    /// from steamvr binding, get icon name. using teh bindings_oculus_touch paths for reference
+    /// from steamvr binding, get icon name. using the bindings_oculus_touch paths for reference
     /// </summary>
     private static string? GetIconForBinding(string device, string input, string slot, string defaultIcon)
     {

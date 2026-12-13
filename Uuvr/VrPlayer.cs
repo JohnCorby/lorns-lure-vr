@@ -161,7 +161,7 @@ public class VrPlayer : MonoBehaviour
     public void TurnBodyToHead(MouseLook mouseLook, CharacterMovement movement)
     {
         // body has to face the wall for these
-        if (isClimbingView) return;
+        if (isClimbingView || PauseHelper.currentlyPaused) return;
 
         // just the yaw part of the rotation. unlike eulerAngles this doesnt freak out when looking straight up or down
         var head = InputTracking.GetLocalRotation(XRNode.CenterEye);
@@ -207,6 +207,7 @@ public class VrPlayer : MonoBehaviour
         _vrPivot.transform.localRotation = GetPoseOffset(isClimbingView ? climbingCamera.transform : defaultCamera.transform);
 
         origin.SetActive(_climber.bfpsc.isGrounded);
+        origin.transform.eulerAngles = origin.transform.eulerAngles with { y = defaultCamera.transform.eulerAngles.y }; // show that body moves with head
 
         leftHand.model.SetActive(_climber.leftPickClose.activeSelf);
         rightHand.model.SetActive(_climber.rightPickClose.activeSelf);
@@ -226,7 +227,9 @@ public class VrPlayer : MonoBehaviour
         if (!paused)
         {
             VrUiManager._uiContainer.transform.localPosition = UiOverlayRenderMode._uiSceneCamera.transform.localPosition;
-            VrUiManager._uiContainer.transform.localRotation = UiOverlayRenderMode._uiSceneCamera.transform.localRotation with { y = 0, z = 0 };
+            VrUiManager._uiContainer.transform.localRotation = 
+                Quaternion.AngleAxis(UiOverlayRenderMode._uiSceneCamera.transform.eulerAngles.y, Vector3.up) *
+                Quaternion.AngleAxis(UiOverlayRenderMode._uiSceneCamera.transform.eulerAngles.x, Vector3.right);
         }
         VrUiManager._vrUiQuad.transform.localPosition = VrUiManager._vrUiQuad.transform.localPosition with { y = 0 };
 
