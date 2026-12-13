@@ -1,5 +1,8 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using HarmonyLib;
+using NullSave;
+using Rewired;
 using Rewired.Integration.UnityUI;
 using Valve.VR;
 
@@ -89,7 +92,7 @@ public class UuvrInput : UuvrBehaviour
 
 
     #region patches
-    
+
     // terrible but works well and is rebindable
     // BUG: must move mouse before mouse inputs register. oh well
     // BUG: Input.anyKeyDown used in AnimateOnTrigger for splash screen. i dont care 
@@ -307,6 +310,82 @@ public class UuvrInput : UuvrBehaviour
             UIVertical => Actions.UIHorizontal_UIVertical.axis.y,
             _ => 0f,
         };
+    }
+
+    /// <summary>
+    /// rewired action -> icon name in the game's xbox controller map.
+    /// matches the default touch bindings, so it won't follow steamvr rebinds.
+    /// actions that aren't here keep their normal icon
+    /// </summary>
+    private static readonly Dictionary<string, string> ActionIcons = new()
+    {
+        ["Jump"] = "A",
+        ["Submit"] = "A",
+        ["UISubmit"] = "A",
+        ["SlowDown"] = "B",
+        ["UICancel"] = "B",
+        ["Cancel"] = "B", // actually double press
+        ["Interact"] = "X",
+        ["Scan"] = "X",
+        ["UIScanClose"] = "X",
+        ["Hints"] = "Y",
+        ["TryAgain"] = "Start", // looks like the touch menu button
+
+        ["Grapple"] = "Left Trigger",
+        ["Cling"] = "Right Trigger",
+        // no grip icons, so use bumpers
+        ["Dash"] = "Left Shoulder",
+        ["Flare"] = "Right Shoulder",
+        ["UseBattery"] = "Left Stick Button",
+        ["DropCheckpoint"] = "Right Stick Button",
+
+        ["Horizontal"] = "Left Stick X",
+        ["HorizontalNonAssignable"] = "Left Stick X",
+        ["UIHorizontal"] = "Left Stick X",
+        ["Vertical"] = "Left Stick Y",
+        ["VerticalNonAssignable"] = "Left Stick Y",
+        ["UIVertical"] = "Left Stick Y",
+        ["Mouse X"] = "Right Stick X",
+        ["Mouse Y"] = "Right Stick Y",
+        // Y- icon is the up arrow and Y+ is the down arrow
+        ["ScrollTerminalUp"] = "Left Stick Y-",
+        ["ScrollTerminalDown"] = "Left Stick Y+",
+    };
+
+    /// <summary>
+    /// makes icons change to match steamvr
+    /// </summary>
+    [HarmonyPrefix, HarmonyPatch(typeof(ReIconed), nameof(ReIconed.GetActionHardwareInput),
+         typeof(Player), typeof(int), typeof(ReIconedModifiers), typeof(ReIconedUpdateType), typeof(bool))]
+    private static bool ReIconed_GetActionHardwareInput(int actionId, ReIconedModifiers modifiers, ref InputMap __result)
+    {
+        var action = ReInput.mapping.GetAction(actionId);
+        if (action == null || !ActionIcons.TryGetValue(action.name, out var icon)) return true;
+
+        if (ReIconed.Instance == null) return true;
+        var xboxMap = ReIconed.Instance.controllerMaps.Find(x => x.name == "XBOX");
+        if (xboxMap == null) return true;
+
+        // only plain stick axes have directional versions
+        var isX = icon.EndsWith("Stick X");
+        var isY = icon.EndsWith("Stick Y");
+        if (isX || isY)
+        {
+            icon += modifiers switch
+            {
+                ReIconedModifiers.Positive => isY ? "-" : "+", // y is backwards, see above
+                ReIconedModifiers.Negative => isY ? "+" : "-",
+                ReIconedModifiers.Dual => "/",
+                ReIconedModifiers.All => "*",
+                _ => "",
+            };
+        }
+
+        var inputMap = ReIconed.Instance.GetActionInput(xboxMap, icon, false);
+        if (inputMap == null) return true;
+
+        __result = inputMap;
+        return false;
     }
 
     #endregion
