@@ -719,6 +719,9 @@ public static class Patches
         VrPlayer.Instance._headYaw = 0;
         OpenVR.Chaperone?.ResetZeroPose(ETrackingUniverseOrigin.TrackingUniverseStanding);
     }
+    
+    
+    // patch CheckClimbTriggers to use hands instead of head dir? its fine
 
     #endregion
 }
