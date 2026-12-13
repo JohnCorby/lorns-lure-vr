@@ -220,7 +220,7 @@ public class VrPlayer : MonoBehaviour
 
         // move ui with camera when not paused. hand was annoying
         var terminalContainer = scanner.terminalContainer;
-        var paused = PauseHelper.currentlyPaused || PauseHelper.cutscenePause || PauseHelper.narrationPause || terminalContainer.activeSelf;
+        var paused = PauseHelper.currentlyPaused || PauseHelper.cutscenePause || PauseHelper.narrationPause || (terminalContainer?.activeSelf ?? false);
         if (!paused)
         {
             VrUiManager._uiContainer.transform.localPosition = UiOverlayRenderMode._uiSceneCamera.transform.localPosition;
