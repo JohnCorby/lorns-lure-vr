@@ -2,6 +2,7 @@
 using ECM.Controllers;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -657,7 +658,15 @@ public static class Patches
         return false;
     }
 
-    // TODO gameoptions and settings for bloom and sens fix
+    /// <summary>
+    /// always turn off bloom. done here instead of in GameOptions so it gets every volume and doesnt change the saved setting
+    /// </summary>
+    [HarmonyPrefix, HarmonyPatch(typeof(Bloom), nameof(Bloom.IsEnabledAndSupported))]
+    private static bool Bloom_IsEnabledAndSupported(out bool __result)
+    {
+        __result = false;
+        return false;
+    }
 
     /// <summary>
     /// use hand forward for movement. doesnt work with wall detection or head tilt so we use ui to keep the player facing forward

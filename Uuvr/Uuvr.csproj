@@ -35,6 +35,9 @@
         <Reference Include="$(GameManagedDir)\Unity.TextMeshPro.dll">
             <Private>False</Private>
         </Reference>
+        <Reference Include="$(GameManagedDir)\Unity.Postprocessing.Runtime.dll">
+            <Private>False</Private>
+        </Reference>
         <Content Include="Assets\**" >
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </Content>

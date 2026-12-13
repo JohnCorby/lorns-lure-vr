@@ -210,14 +210,36 @@ public class UuvrInput : UuvrBehaviour
         };
     }
 
+    // makes the game's default sensitivity (5) feel like 2, which is good for vr. the slider still works on top of this
+    private const float StickSensitivity = 2f / 5f;
+
+    /// <summary>
+    /// the game treats look input as mouse movement since last frame, but held stick gives the same value every frame.
+    /// so scale by frame time so turning is the same speed at any fps 
+    /// </summary>
+    private static float GetLookScale()
+    {
+        // unscaled so slowmo doesnt slow down turning. capped so a lag spike doesnt spin you around
+        var deltaTime = UnityEngine.Mathf.Min(UnityEngine.Time.unscaledDeltaTime, UnityEngine.Time.maximumDeltaTime);
+        // 90 is my headset rate so again this is super tuned for my nice 
+        var scale = deltaTime * 90 * StickSensitivity; 
+        // TODO: tune this to be uh whatever
+
+        // MouseLook and WallMouseLook multiply by 4 if the last thing used was a gamepad. undo that
+        var lastController = Settings.player?.controllers.GetLastActiveController();
+        if (lastController != null && lastController is not (Mouse or Keyboard)) scale /= 4;
+
+        return scale;
+    }
+
     [HarmonyPostfix, HarmonyPatch(typeof(Input), nameof(Input.GetAxis))]
     private static void Input_GetAxis(string axisName, ref float __result)
     {
         if (__result != 0) return;
         __result = axisName switch
         {
-            "Mouse X" => Actions.MouseX_MouseY.axis.x,
-            "Mouse Y" => Actions.MouseX_MouseY.axis.y,
+            "Mouse X" => Actions.MouseX_MouseY.axis.x * GetLookScale(),
+            "Mouse Y" => Actions.MouseX_MouseY.axis.y * GetLookScale(),
             "Horizontal" => Actions.Horizontal_Vertical.axis.x,
             "Vertical" => Actions.Horizontal_Vertical.axis.y,
 
