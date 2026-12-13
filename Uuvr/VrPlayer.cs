@@ -147,8 +147,6 @@ public class VrPlayer : MonoBehaviour
         // scanner.climbableReticleColor.a = 1;
         // scanner.unclimbableColor.a = 1;
         // scanner.scanningReticleColor.a = 1;
-
-        VrUiManager._vrUiQuad.transform.localPosition = VrUiManager._vrUiQuad.transform.localPosition with { y = 0 };
     }
 
     private void Update()
@@ -178,6 +176,7 @@ public class VrPlayer : MonoBehaviour
             VrUiManager._uiContainer.transform.localPosition = UiOverlayRenderMode._uiSceneCamera.transform.localPosition;
             VrUiManager._uiContainer.transform.localRotation = UiOverlayRenderMode._uiSceneCamera.transform.localRotation with { y = 0, z = 0 };
         }
+        VrUiManager._vrUiQuad.transform.localPosition = VrUiManager._vrUiQuad.transform.localPosition with { y = 0 };
 
         // for some reason the camera is always at 0 1.6 0. i guess something else is setting it but whatever
         crouch = InputTracking.GetLocalPosition(XRNode.CenterEye).y <= 0.8;

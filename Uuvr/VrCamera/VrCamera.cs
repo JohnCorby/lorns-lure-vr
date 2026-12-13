@@ -7,6 +7,7 @@ using HarmonyLib;
 using UnityEngine;
 using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.XR;
+using Uuvr.VrUi;
 
 namespace Uuvr.VrCamera;
 
@@ -48,11 +49,16 @@ public class VrCamera : UuvrBehaviour
         if (climber != null && VrPlayer.Instance == null)
             VrPlayer.Instance = climber.gameObject.AddComponent<VrPlayer>();
         
-        // this is terrible. i dont care for now. unless it breaks post processing to have a child camera
+        // this is terrible. i dont care
         ModConfiguration.Instance.CameraTracking.Value = 
             VrPlayer.Instance != null ? 
                 ModConfiguration.CameraTrackingMode.Absolute : 
                 ModConfiguration.CameraTrackingMode.Child;
+        // reset uicontainer and vruiquad since vrplayer can move it around
+        VrUiManager._uiContainer.transform.localPosition = Vector3.zero;
+        VrUiManager._uiContainer.transform.localRotation = Quaternion.identity;
+        VrUiManager._vrUiQuad.transform.localPosition = Vector3.forward * 1.6f + Vector3.up * 1.6f; // lorns lure player height
+        VrUiManager._vrUiQuad.transform.localRotation = Quaternion.identity;
         
         base.Awake();
         ParentCamera = GetComponent<Camera>();
