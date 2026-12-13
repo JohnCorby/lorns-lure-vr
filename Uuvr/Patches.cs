@@ -681,7 +681,6 @@ public static class Patches
     }
 
 
-    // TODO: fix cutscene camera... how?? it also never ends on level 2 cutscene, you have to skip manually
 
     [HarmonyPrefix, HarmonyPatch(typeof(BaseFirstPersonController), nameof(BaseFirstPersonController.AnimateView))]
     private static bool BaseFirstPersonController_AnimateView(BaseFirstPersonController __instance) => false;
