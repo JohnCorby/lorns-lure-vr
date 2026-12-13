@@ -85,6 +85,9 @@ public class VrCamera : UuvrBehaviour
 
         var rotationNullifier = Create<VrCameraOffset>(transform);
         _parentCameraPoseDriver = ParentCamera.gameObject.AddComponent<UuvrPoseDriver>();
+        // Update sets this too, but thats a frame late. by then it already moved the camera to the headset pose,
+        // and nothing puts it back in child mode. broke cutscene cameras
+        // _parentCameraPoseDriver.enabled = ModConfiguration.Instance.CameraTracking.Value == ModConfiguration.CameraTrackingMode.Absolute;
         
         _childCameraPoseDriver = Create<UuvrPoseDriver>(rotationNullifier.transform);
         _childCameraPoseDriver.name = "VrChildCamera";
