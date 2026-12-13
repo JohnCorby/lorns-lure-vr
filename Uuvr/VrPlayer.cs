@@ -149,10 +149,62 @@ public class VrPlayer : MonoBehaviour
         // scanner.scanningReticleColor.a = 1;
     }
 
+    #region body follows head
+
+    // angle from the body to the play space. the view is body * this * headset
+    private float _playSpaceYaw;
+
+    /// <summary>
+    /// turn the body to face the same way as the headset, and turn the play space back by the same amount so the view doesnt move.
+    /// only ever adds to the rotation, so when the game turns the player (respawn, platforms, etc) the view still turns with it
+    /// </summary>
+    public void TurnBodyToHead(MouseLook mouseLook, CharacterMovement movement)
+    {
+        // body has to face the wall for these
+        if (isClimbingView) return;
+
+        // just the yaw part of the rotation. unlike eulerAngles this doesnt freak out when looking straight up or down
+        var head = InputTracking.GetLocalRotation(XRNode.CenterEye);
+        var headYaw = 2 * Mathf.Atan2(head.y, head.w) * Mathf.Rad2Deg;
+
+        var turn = Mathf.DeltaAngle(0, _playSpaceYaw + headYaw);
+        var turnRotation = Quaternion.Euler(0, turn, 0);
+        movement.rotation *= turnRotation;
+        mouseLook.characterTargetRotation *= turnRotation;
+        _playSpaceYaw = Mathf.DeltaAngle(0, _playSpaceYaw - turn);
+    }
+
+    /// <summary>
+    /// rotate tracked poses by this so the view stays still when the body turns to face the head
+    /// </summary>
+    public Quaternion GetPoseOffset(Transform camera)
+    {
+        if (camera == climbingCamera.transform) return Quaternion.Euler(0, _playSpaceYaw, 0);
+        if (camera != defaultCamera.transform) return Quaternion.identity;
+
+        // rigidbody is interpolated, so what you see lags behind its real rotation. cancel that out or the view wobbles.
+        // big difference means the game just turned the player and physics doesnt know yet, so dont cancel that
+        var lag = Mathf.DeltaAngle(transform.eulerAngles.y, _climber.rb.rotation.eulerAngles.y);
+        if (Mathf.Abs(lag) > 45) lag = 0;
+        return Quaternion.Euler(0, _playSpaceYaw + lag, 0);
+    }
+
+    /*
+    private void UpdatePivotRotation() =>
+        _vrPivot.transform.localRotation = GetPoseOffset(isClimbingView ? climbingCamera.transform : defaultCamera.transform);
+
+    private void OnEnable() => Application.onBeforeRender += UpdatePivotRotation;
+    private void OnDisable() => Application.onBeforeRender -= UpdatePivotRotation;
+    */
+
+    #endregion
+
     private void Update()
     {
         // used to try to be smart with pivots. but that broke with headtilt. so whatever, crouching will just scale weird
         _vrPivot.transform.SetParent(isClimbingView ? climbingCamera.transform.parent : defaultCamera.transform.parent, false);
+        // UpdatePivotRotation();
+        _vrPivot.transform.localRotation = GetPoseOffset(isClimbingView ? climbingCamera.transform : defaultCamera.transform);
 
         origin.SetActive(_climber.bfpsc.isGrounded);
 

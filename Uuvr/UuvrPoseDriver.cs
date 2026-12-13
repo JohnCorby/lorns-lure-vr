@@ -69,14 +69,16 @@ public class UuvrPoseDriver: UuvrBehaviour
     
     private void UpdateTransform()
     {
+        var offset = VrPlayer.Instance != null ? VrPlayer.Instance.GetPoseOffset(transform) : Quaternion.identity;
+
         if (_trackingRotationMethod != null)
         {
-            transform.localRotation = (Quaternion)_trackingRotationMethod.Invoke(null, _trackingRotationMethodArgs);
+            transform.localRotation = offset * (Quaternion)_trackingRotationMethod.Invoke(null, _trackingRotationMethodArgs);
         }
 
         if (_trackingPositionMethod != null)
         {
-            transform.localPosition = (Vector3)_trackingPositionMethod.Invoke(null, _trackingRotationMethodArgs);
+            transform.localPosition = offset * (Vector3)_trackingPositionMethod.Invoke(null, _trackingRotationMethodArgs);
         }
     }
 

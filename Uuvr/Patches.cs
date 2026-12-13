@@ -659,6 +659,21 @@ public static class Patches
         return false;
     }
 
+    [HarmonyPostfix, HarmonyPatch(typeof(MouseLook), nameof(MouseLook.LookRotation))]
+    private static void MouseLook_LookRotation(MouseLook __instance, CharacterMovement movement)
+    {
+        if (VrPlayer.Instance != null) VrPlayer.Instance.TurnBodyToHead(__instance, movement);
+    }
+
+    /// <summary>
+    /// this turns the player when letting go of a wall. tell physics right away since GetPoseOffset reads the rigidbody
+    /// </summary>
+    [HarmonyPostfix, HarmonyPatch(typeof(ClimbingAbilityV2), nameof(ClimbingAbilityV2.ActivateDefaultCamera))]
+    private static void ClimbingAbilityV2_ActivateDefaultCamera()
+    {
+        Physics.SyncTransforms();
+    }
+
     /// <summary>
     /// always turn off bloom. done here instead of in GameOptions so it gets every volume and doesnt change the saved setting
     /// </summary>
@@ -685,7 +700,6 @@ public static class Patches
         __result = moveDirTransform.TransformDirection(CalcDesiredVelocity);
         return false;
     }
-
 
 
     [HarmonyPrefix, HarmonyPatch(typeof(BaseFirstPersonController), nameof(BaseFirstPersonController.AnimateView))]
