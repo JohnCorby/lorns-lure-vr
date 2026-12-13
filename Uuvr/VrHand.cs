@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.XR;
+using Valve.VR;
 
 namespace Uuvr;
 
@@ -19,9 +20,8 @@ public class VrHand : MonoBehaviour
 
         var offset = new GameObject("hacky offset");
         offset.transform.SetParent(go.transform, false);
-        // eyeballing it based on my controllers to make it face the pointer direction
-        offset.transform.localPosition = new(0, -.06f, 0);
-        offset.transform.localEulerAngles = new(30, 0, 0);
+        offset.transform.localPosition = new(0, -.02f, 0);
+        // offset.transform.localEulerAngles = new(30, 0, 0);
 
         var hand = go.AddComponent<VrHand>();
         hand.node = node;
@@ -36,8 +36,8 @@ public class VrHand : MonoBehaviour
         hand.noModel = GameObject.CreatePrimitive(PrimitiveType.Cube);
         DestroyImmediate(hand.noModel.GetComponent<Collider>());
         hand.noModel.transform.SetParent(go.transform, false);
-        hand.noModel.transform.localPosition = new(0, 0, -.1f);
-        hand.noModel.transform.localEulerAngles = new(30, 0, 0);
+        hand.noModel.transform.localPosition = new(0, 0, -.05f);
+        // hand.noModel.transform.localEulerAngles = new(30, 0, 0);
         hand.noModel.transform.localScale = Vector3.one * .1f;
         hand.noModel.GetComponent<Renderer>().material.color = Color.grey;
         hand.noModel.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
@@ -47,12 +47,13 @@ public class VrHand : MonoBehaviour
 
     private void Update()
     {
-        // TODO steamvr input has pose/raw for center of hand (ish) and pose/tip for pointing direction
-        //      make sure to update poseUpdateMode
+        // steamvr input has pose/raw for center of hand (ish) and pose/tip for pointing direction
 
+        var poseAction = node == XRNode.LeftHand ? UuvrInput.Actions.LeftHandPose :  UuvrInput.Actions.RightHandPose;
+        
         // this gives same as pose/raw
-        transform.localPosition = InputTracking.GetLocalPosition(node);
-        transform.localRotation = InputTracking.GetLocalRotation(node);
+        transform.localPosition = poseAction.localPosition;
+        transform.localRotation = poseAction.localRotation;
         
         noModel.SetActive(!model.activeSelf);
     }

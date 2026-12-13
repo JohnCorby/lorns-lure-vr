@@ -89,7 +89,7 @@ public class UuvrInput : UuvrBehaviour
     }
 */
 
-    private static SteamVR_Input_ActionSet_game Actions => SteamVR_Actions.game;
+    public static SteamVR_Input_ActionSet_game Actions => SteamVR_Actions.game;
 
 
     #region patches
