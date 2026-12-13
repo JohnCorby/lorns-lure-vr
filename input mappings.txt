@@ -154,3 +154,35 @@
 [Info   :     icons]     'Right Stick Y /' = 101
 [Info   :     icons]     'Right Stick Y*' = 99
 
+
+
+
+
+[Info   :     icons] Jump: None, 1 binding(s) | device='/user/hand/right' input='/input/a' mode='button' slot='click' -> A
+[Info   :     icons] Submit: None, 1 binding(s) | device='/user/hand/right' input='/input/a' mode='button' slot='click' -> A
+[Info   :     icons] UISubmit: None, 1 binding(s) | device='/user/hand/right' input='/input/a' mode='button' slot='click' -> A
+[Info   :     icons] SlowDown: None, 1 binding(s) | device='/user/hand/right' input='/input/b' mode='button' slot='click' -> B
+[Info   :     icons] UICancel: None, 1 binding(s) | device='/user/hand/right' input='/input/b' mode='button' slot='click' -> B
+[Info   :     icons] Cancel: None, 1 binding(s) | device='/user/hand/right' input='/input/b' mode='button' slot='double' -> B
+[Info   :     icons] Interact: None, 1 binding(s) | device='/user/hand/left' input='/input/x' mode='button' slot='click' -> X
+[Info   :     icons] Scan: None, 1 binding(s) | device='/user/hand/left' input='/input/x' mode='button' slot='click' -> X
+[Info   :     icons] UIScanClose: None, 1 binding(s) | device='/user/hand/left' input='/input/x' mode='button' slot='click' -> X
+[Info   :     icons] Hints: None, 1 binding(s) | device='/user/hand/left' input='/input/y' mode='button' slot='click' -> Y
+[Info   :     icons] TryAgain: None, 1 binding(s) | device='/user/hand/left' input='/input/application_menu' mode='button' slot='click' -> Start
+[Info   :     icons] Grapple: None, 1 binding(s) | device='/user/hand/left' input='/input/trigger' mode='button' slot='click' -> Left Trigger
+[Info   :     icons] Cling: None, 1 binding(s) | device='/user/hand/right' input='/input/trigger' mode='button' slot='click' -> Right Trigger
+[Info   :     icons] Dash: None, 1 binding(s) | device='/user/hand/left' input='/input/grip' mode='button' slot='click' -> Left Shoulder
+[Info   :     icons] Flare: None, 1 binding(s) | device='/user/hand/right' input='/input/grip' mode='button' slot='click' -> Right Shoulder
+[Info   :     icons] UseBattery: None, 1 binding(s) | device='/user/hand/left' input='/input/joystick' mode='joystick' slot='click' -> Left Stick Button
+[Info   :     icons] DropCheckpoint: None, 1 binding(s) | device='/user/hand/right' input='/input/joystick' mode='joystick' slot='click' -> Right Stick Button
+[Info   :     icons] Horizontal: None, 1 binding(s) | device='/user/hand/left' input='/input/joystick' mode='joystick' slot='position' -> Left Stick X
+[Info   :     icons] HorizontalNonAssignable: None, 1 binding(s) | device='/user/hand/left' input='/input/joystick' mode='joystick' slot='position' -> Left Stick X
+[Info   :     icons] UIHorizontal: None, 1 binding(s) | device='/user/hand/left' input='/input/joystick' mode='joystick' slot='position' -> Left Stick X
+[Info   :     icons] Vertical: None, 1 binding(s) | device='/user/hand/left' input='/input/joystick' mode='joystick' slot='position' -> Left Stick Y
+[Info   :     icons] VerticalNonAssignable: None, 1 binding(s) | device='/user/hand/left' input='/input/joystick' mode='joystick' slot='position' -> Left Stick Y
+[Info   :     icons] UIVertical: None, 1 binding(s) | device='/user/hand/left' input='/input/joystick' mode='joystick' slot='position' -> Left Stick Y
+[Info   :     icons] Mouse X: None, 1 binding(s) | device='/user/hand/right' input='/input/joystick' mode='joystick' slot='position' -> Right Stick X
+[Info   :     icons] Mouse Y: None, 1 binding(s) | device='/user/hand/right' input='/input/joystick' mode='joystick' slot='position' -> Right Stick Y
+[Info   :     icons] ScrollTerminalUp: None, 1 binding(s) | device='/user/hand/left' input='/input/joystick' mode='dpad' slot='north' -> Left Stick Y-
+[Info   :     icons] ScrollTerminalDown: None, 1 binding(s) | device='/user/hand/left' input='/input/joystick' mode='dpad' slot='south' -> Left Stick Y+
+

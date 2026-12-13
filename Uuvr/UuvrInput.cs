@@ -311,11 +311,14 @@ public class UuvrInput : UuvrBehaviour
             _ => 0f,
         };
     }
+    
+    // this is even more jank lol
+    #region prompts
 
     /// <summary>
-    /// rewired action -> icon name in the game's xbox controller map.
-    /// matches the default touch bindings, so it won't follow steamvr rebinds.
-    /// actions that aren't here keep their normal icon
+    /// rewired action to icon name in the xbox ControllerMap.
+    /// matches the default touch bindings. used when steamvr cant get us actual binding
+    /// actions that arent here keep their normal icon
     /// </summary>
     private static readonly Dictionary<string, string> ActionIcons = new()
     {
@@ -362,6 +365,10 @@ public class UuvrInput : UuvrBehaviour
         var action = ReInput.mapping.GetAction(actionId);
         if (action == null || !ActionIcons.TryGetValue(action.name, out var icon)) return true;
 
+        // got run this repeatedly in case bindings change
+        RefreshBoundIcons();
+        if (BoundIcons.TryGetValue(action.name, out var boundIcon)) icon = boundIcon;
+
         if (ReIconed.Instance == null) return true;
         var xboxMap = ReIconed.Instance.controllerMaps.Find(x => x.name == "XBOX");
         if (xboxMap == null) return true;
@@ -387,6 +394,124 @@ public class UuvrInput : UuvrBehaviour
         __result = inputMap;
         return false;
     }
+    
+    
+    private static readonly Dictionary<string, string> BoundIcons = new();
+
+    private static readonly InputBindingInfo_t[] BindingBuffer = new InputBindingInfo_t[16];
+    private static float _nextIconRefresh;
+
+    private static SteamVR_Action? GetSteamVrAction(string rewiredAction) => rewiredAction switch
+    {
+        "Horizontal" or "HorizontalNonAssignable" or "Vertical" or "VerticalNonAssignable" => Actions.Horizontal_Vertical,
+        "UIHorizontal" or "UIVertical" => Actions.UIHorizontal_UIVertical,
+        "Mouse X" or "Mouse Y" => Actions.MouseX_MouseY,
+
+        "Jump" => Actions.Jump,
+        "SlowDown" => Actions.SlowDown,
+        "Interact" => Actions.Interact,
+        "Dash" => Actions.Dash,
+        "TryAgain" => Actions.TryAgain,
+        "Hints" => Actions.Hints,
+        "Cling" => Actions.Cling,
+        "Grapple" => Actions.Grapple,
+        "Scan" => Actions.Scan,
+        "Flare" => Actions.Flare,
+        "DropCheckpoint" => Actions.DropCheckpoint,
+        "UseBattery" => Actions.UseBattery,
+        "Submit" => Actions.Submit,
+        "Cancel" => Actions.Cancel,
+        "UIScanClose" => Actions.UIScanClose,
+        "ScrollTerminalUp" => Actions.ScrollTerminalUp,
+        "ScrollTerminalDown" => Actions.ScrollTerminalDown,
+        "UISubmit" => Actions.UISubmit,
+        "UICancel" => Actions.UICancel,
+        _ => null,
+    };
+
+    /// <summary>
+    /// gets steamvr bindings
+    /// </summary>
+    private static void RefreshBoundIcons()
+    {
+        if (!SteamVR_Input.initialized || OpenVR.Input == null) return;
+        // this is very dumb but prompts call this every frame so just put a timer lol
+        if (UnityEngine.Time.unscaledTime < _nextIconRefresh) return;
+        _nextIconRefresh = UnityEngine.Time.unscaledTime + 1;
+
+        var bindingSize = (uint)Marshal.SizeOf(typeof(InputBindingInfo_t));
+        BoundIcons.Clear();
+        foreach (var pair in ActionIcons)
+        {
+            var action = GetSteamVrAction(pair.Key);
+            if (action is null) continue;
+
+            uint count = 0;
+            var error = OpenVR.Input.GetActionBindingInfo(action.handle, ref BindingBuffer[0], bindingSize, (uint)BindingBuffer.Length, ref count);
+            if (error != EVRInputError.None) count = 0;
+
+            string? icon = null;
+            for (var i = 0; i < count && i < BindingBuffer.Length; i++)
+            {
+                var device = CleanString(BindingBuffer[i].rchDevicePathName);
+                var input = CleanString(BindingBuffer[i].rchInputPathName);
+                var slot = CleanString(BindingBuffer[i].rchSlotName);
+
+                // only room for one icon, so use the first one we know
+                icon = GetIconForBinding(device, input, slot, pair.Value);
+                if (icon != null) break;
+            }
+            if (icon != null) BoundIcons[pair.Key] = icon;
+        }
+    }
+
+    // these are fixed size c strings, so there could be junk after the terminator
+    private static string CleanString(string s) => s.Split('\0')[0];
+
+    /// <summary>
+    /// from steamvr binding, get icon name. using teh bindings_oculus_touch paths for reference
+    /// </summary>
+    private static string? GetIconForBinding(string device, string input, string slot, string defaultIcon)
+    {
+        string side;
+        if (device.Contains("left")) side = "Left";
+        else if (device.Contains("right")) side = "Right";
+        else return null;
+
+        switch (input.Substring(input.LastIndexOf('/') + 1))
+        {
+            case "a": return "A";
+            case "b": return "B";
+            case "x": return "X";
+            case "y": return "Y";
+            case "application_menu":
+            case "menu":
+            case "system":
+                return "Start"; // looks like the touch menu button
+            case "trigger": return $"{side} Trigger";
+            case "grip": return $"{side} Shoulder"; // no grip icons, so use bumpers
+
+            case "joystick":
+            case "thumbstick":
+            case "trackpad":
+                // axis actions need the whole stick. the steamvr action has both axes, so get which one from the default
+                if (defaultIcon.EndsWith("Stick X")) return $"{side} Stick X";
+                if (defaultIcon.EndsWith("Stick Y")) return $"{side} Stick Y";
+                // otherwise we get modifier
+                return slot switch
+                {
+                    "north" => $"{side} Stick Y-", // y is backwards, see above
+                    "south" => $"{side} Stick Y+",
+                    "east" => $"{side} Stick X+",
+                    "west" => $"{side} Stick X-",
+                    _ => $"{side} Stick Button",
+                };
+
+            default: return null;
+        }
+    }
+    
+    #endregion
 
     #endregion
 }
