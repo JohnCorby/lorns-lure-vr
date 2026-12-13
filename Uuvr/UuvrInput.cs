@@ -1,4 +1,6 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using HarmonyLib;
 using NullSave;
@@ -208,6 +210,23 @@ public class UuvrInput : UuvrBehaviour
             "UICancel" => Actions.UICancel.stateUp,
             _ => false,
         };
+    }
+
+    /// <summary>
+    /// rewired has no last active controller until you touch a mouse, keyboard or gamepad, and it can't see vr controllers.
+    /// MouseLook and WallMouseLook don't check for null, so they'd throw every frame and you couldn't turn. say mouse instead
+    /// </summary>
+    [HarmonyPatch]
+    private static class ControllerHelper_GetLastActiveController
+    {
+        // there's also a generic version with no parameters, so the normal attribute can't tell them apart
+        private static MethodBase TargetMethod() => typeof(Player.ControllerHelper).GetMethods()
+            .Single(x => x.Name == nameof(Player.ControllerHelper.GetLastActiveController) && !x.IsGenericMethod && x.GetParameters().Length == 0);
+
+        private static void Postfix(Player.ControllerHelper __instance, ref Controller __result)
+        {
+            __result ??= __instance.Mouse;
+        }
     }
 
     // makes the game's default sensitivity (5) feel like 2, which is good for vr. the slider still works on top of this
