@@ -3,7 +3,6 @@ using Il2CppSystem.Collections.Generic;
 #else
 using System.Collections.Generic;
 #endif
-using HarmonyLib;
 using UnityEngine;
 using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.XR;
@@ -189,8 +188,7 @@ public class VrCamera : UuvrBehaviour
         {
             _childPostProcessLayer = _childCamera.gameObject.AddComponent<PostProcessLayer>();
             // this has all the shaders. its private and null when you add the component from code
-            var resources = AccessTools.Field(typeof(PostProcessLayer), "m_Resources").GetValue(_parentPostProcessLayer);
-            _childPostProcessLayer.Init((PostProcessResources)resources);
+            _childPostProcessLayer.Init(_parentPostProcessLayer.m_Resources);
 
             _childPostProcessLayer.volumeTrigger = _parentPostProcessLayer.volumeTrigger;
             _childPostProcessLayer.volumeLayer = _parentPostProcessLayer.volumeLayer;

@@ -716,7 +716,7 @@ public static class Patches
     private static void CheckpointLoad_RestartScene()
     {
         if (VrPlayer.Instance == null) return;
-        VrPlayer.Instance._headYaw = 0;
+        VrPlayer.Instance._playSpaceYaw = 0;
         OpenVR.Chaperone?.ResetZeroPose(ETrackingUniverseOrigin.TrackingUniverseStanding);
     }
     

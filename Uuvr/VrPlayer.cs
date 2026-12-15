@@ -149,7 +149,7 @@ public class VrPlayer : MonoBehaviour
 
     #region body follows head
 
-    public float _headYaw;
+    public float _playSpaceYaw;
 
     /// <summary>
     /// turn the body to face the same way as the headset, and turn the play space back by the same amount so the view doesnt move.
@@ -164,11 +164,12 @@ public class VrPlayer : MonoBehaviour
         var head = InputTracking.GetLocalRotation(XRNode.CenterEye);
         var headYaw = 2 * Mathf.Atan2(head.y, head.w) * Mathf.Rad2Deg;
 
-        var turn = Mathf.DeltaAngle(0, _headYaw + headYaw);
+        // this goofy shit gets the delta turn rate and also stores the opposite of the head yaw in playspaceyaw for use below
+        var turn = Mathf.DeltaAngle(0, _playSpaceYaw + headYaw);
         var turnRotation = Quaternion.Euler(0, turn, 0);
         movement.rotation *= turnRotation;
         mouseLook.characterTargetRotation *= turnRotation;
-        _headYaw = Mathf.DeltaAngle(0, _headYaw - turn);
+        _playSpaceYaw = Mathf.DeltaAngle(0, _playSpaceYaw - turn);
     }
 
     /// <summary>
@@ -176,14 +177,14 @@ public class VrPlayer : MonoBehaviour
     /// </summary>
     public Quaternion GetPoseOffset(Transform camera)
     {
-        if (camera == climbingCamera.transform) return Quaternion.Euler(0, _headYaw, 0);
+        if (camera == climbingCamera.transform) return Quaternion.Euler(0, _playSpaceYaw, 0);
         if (camera != defaultCamera.transform) return Quaternion.identity;
 
         // rigidbody is interpolated, so what you see lags behind its real rotation. cancel that out or the view wobbles.
         // big difference means the game just turned the player and physics doesnt know yet, so dont cancel that
         var lag = Mathf.DeltaAngle(transform.eulerAngles.y, _climber.rb.rotation.eulerAngles.y);
         if (Mathf.Abs(lag) > 45) lag = 0;
-        return Quaternion.Euler(0, _headYaw + lag, 0);
+        return Quaternion.Euler(0, _playSpaceYaw + lag, 0);
     }
 
     /*
