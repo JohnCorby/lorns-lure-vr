@@ -443,7 +443,7 @@ public class UuvrInput : UuvrBehaviour
         }
 
         var inputMap = ReIconed.Instance.GetActionInput(xboxMap, icon, false);
-        if (inputMap == null) return true;
+        if (inputMap == null) return false; // uses a "not found sprite". jank but better than showing a button probably
 
         __result = inputMap;
         return false;
