@@ -411,21 +411,23 @@ public class UuvrInput : UuvrBehaviour
 
     /// <summary>
     /// makes icons change to match steamvr
+    ///
+    /// TODO: unbound stuff return blank icon
     /// </summary>
     [HarmonyPrefix, HarmonyPatch(typeof(ReIconed), nameof(ReIconed.GetActionHardwareInput),
          typeof(Player), typeof(int), typeof(ReIconedModifiers), typeof(ReIconedUpdateType), typeof(bool))]
     private static bool ReIconed_GetActionHardwareInput(int actionId, ReIconedModifiers modifiers, ref InputMap __result)
     {
         var action = ReInput.mapping.GetAction(actionId);
-        if (action == null || !ActionIcons.TryGetValue(action.name, out var icon)) return true;
+        if (action == null || !ActionIcons.TryGetValue(action.name, out var icon)) return false; // uses a "not found sprite". jank but better than showing a button probably
 
         // got run this repeatedly in case bindings change
         RefreshBoundIcons();
         if (BoundIcons.TryGetValue(action.name, out var boundIcon)) icon = boundIcon;
 
-        if (ReIconed.Instance == null) return true;
+        if (ReIconed.Instance == null) return false;
         var xboxMap = ReIconed.Instance.controllerMaps.Find(x => x.name == "XBOX");
-        if (xboxMap == null) return true;
+        if (xboxMap == null) return false;
 
         // only plain stick axes have directional versions
         var isX = icon.EndsWith("Stick X");
@@ -443,7 +445,7 @@ public class UuvrInput : UuvrBehaviour
         }
 
         var inputMap = ReIconed.Instance.GetActionInput(xboxMap, icon, false);
-        if (inputMap == null) return false; // uses a "not found sprite". jank but better than showing a button probably
+        if (inputMap == null) return false; 
 
         __result = inputMap;
         return false;
